@@ -43,16 +43,23 @@ npm run dev
 
 ### Access the Application
 
-- **Frontend UI:** http://localhost:3000
+- **Frontend UI:** http://localhost:300o
 - **Backend API:** http://localhost:5000
 - **API Health:** http://localhost:5000/health
 
+## 🔐 Admin Login Credentials
+
+To access the admin dashboard, use the following credentials:
+
+- **Email:** `admin@example.com`
+- **Password:** `admin123`
+
+**Note:** This is a demo application. In production, implement proper authentication and authorization.
+
 ## 📋 Features
 
-- ✅ **Dashboard** - Overview and statistics
+- ✅ **Admin Dashboard** - Overview and system statistics
 - ✅ **User Management** - CRUD operations for users
-- ✅ **Product Management** - Product catalog management
-- ✅ **Analytics** - Data visualization and reports
 - ✅ **Notifications System** - Real-time messaging between users
   - Send individual notifications
   - Send bulk notifications
@@ -60,6 +67,7 @@ npm run dev
   - Priority levels (low, normal, high)
   - User management
 - ✅ **Settings** - System configuration
+- ✅ **Admin Authentication** - Secure login system for administrators
 
 ## 🔧 Development
 

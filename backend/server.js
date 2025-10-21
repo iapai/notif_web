@@ -1,8 +1,15 @@
 const express = require("express");
 const cors = require("cors");
 const Joi = require("joi");
+const dotenv = require("dotenv");
+const sqlite3 = require("sqlite3").verbose();
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const app = express();
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT || 3001;
+
+// Load environment
+dotenv.config();
 
 // Middleware
 app.use(cors());
@@ -55,6 +62,54 @@ let notifications = [
 let nextNotificationId = 4;
 let nextUserId = 5;
 
+// =============================
+// SQLite Database Initialization
+// =============================
+const DB_FILE = process.env.DB_FILE || "./data.sqlite";
+const JWT_SECRET = process.env.JWT_SECRET || "dev_secret_change_me";
+
+const db = new sqlite3.Database(DB_FILE);
+
+db.serialize(() => {
+  db.run(
+    `CREATE TABLE IF NOT EXISTS admins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'admin',
+      created_at TEXT NOT NULL
+    )`
+  );
+
+  // Seed a default admin if table is empty (for first-time setup)
+  db.get(`SELECT COUNT(1) as cnt FROM admins`, [], async (err, row) => {
+    if (err) {
+      console.error("DB count error:", err);
+      return;
+    }
+    if (row && row.cnt === 0) {
+      try {
+        const passwordHash = await bcrypt.hash("admin123", 10);
+        const now = new Date().toISOString();
+        db.run(
+          `INSERT INTO admins (email, name, password_hash, role, created_at) VALUES (?, ?, ?, 'admin', ?)`,
+          ["admin@example.com", "Default Admin", passwordHash, now],
+          function (insertErr) {
+            if (insertErr) {
+              console.error("DB seed insert error:", insertErr);
+            } else {
+              console.log("Seeded default admin: admin@example.com / admin123");
+            }
+          }
+        );
+      } catch (seedErr) {
+        console.error("Seed error:", seedErr);
+      }
+    }
+  });
+});
+
 // Validation schemas
 const notificationSchema = Joi.object({
   from: Joi.string().email().required(),
@@ -96,8 +151,96 @@ app.get("/health", (req, res) => {
     timestamp: new Date().toISOString(),
     users: users.length,
     notifications: notifications.length,
+    db_file: DB_FILE,
   });
 });
+
+// =============================
+// Admin Auth (SQLite-backed)
+// =============================
+const adminRegisterSchema = Joi.object({
+  email: Joi.string().email().required(),
+  name: Joi.string().min(2).max(100).required(),
+  password: Joi.string().min(6).max(128).required(),
+});
+
+const adminLoginSchema = Joi.object({
+  email: Joi.string().email().required(),
+  password: Joi.string().required(),
+});
+
+app.post(
+  "/api/admin/register",
+  errorHandler(async (req, res) => {
+    const { error, value } = adminRegisterSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({
+        error: "Validation failed",
+        details: error.details.map((d) => d.message),
+      });
+    }
+
+    const { email, name, password } = value;
+    const passwordHash = await bcrypt.hash(password, 10);
+    const createdAt = new Date().toISOString();
+
+    db.run(
+      `INSERT INTO admins (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)`
+      , [email, name, passwordHash, createdAt]
+      , function (err) {
+        if (err) {
+          if (String(err.message).includes("UNIQUE")) {
+            return res.status(409).json({ error: "Admin already exists" });
+          }
+          console.error("DB insert error:", err);
+          return res.status(500).json({ error: "Failed to create admin" });
+        }
+        const admin = { id: this.lastID, email, name, role: "admin", created_at: createdAt };
+        return res.status(201).json({ admin });
+      }
+    );
+  })
+);
+
+app.post(
+  "/api/admin/login",
+  errorHandler(async (req, res) => {
+    const { error, value } = adminLoginSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({
+        error: "Validation failed",
+        details: error.details.map((d) => d.message),
+      });
+    }
+
+    const { email, password } = value;
+    db.get(`SELECT * FROM admins WHERE email = ?`, [email], async (err, row) => {
+      if (err) {
+        console.error("DB select error:", err);
+        return res.status(500).json({ error: "Database error" });
+      }
+      if (!row) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const passwordOk = await bcrypt.compare(password, row.password_hash);
+      if (!passwordOk) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const token = jwt.sign(
+        { adminId: row.id, email: row.email, role: row.role },
+        JWT_SECRET,
+        { expiresIn: "7d" }
+      );
+
+      return res.json({
+        token,
+        admin: { id: row.id, email: row.email, name: row.name, role: row.role },
+      });
+    });
+  })
+);
 
 // User management endpoints
 app.get("/api/users", (req, res) => {

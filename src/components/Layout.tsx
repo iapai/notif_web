@@ -1,10 +1,8 @@
-import { useState } from "react";
-import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
-  Package,
-  BarChart3,
   Settings,
   Menu,
   X,
@@ -16,15 +14,39 @@ import {
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Users", href: "/users", icon: Users },
-  { name: "Products", href: "/products", icon: Package },
-  { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Redirect to admin login if not authenticated and not already on a login page
+  useEffect(() => {
+    const isOnLoginPage = location.pathname.startsWith("/admin/login") || location.pathname.startsWith("/login");
+    const hasToken = !!localStorage.getItem("admin_token");
+    if (!hasToken && !isOnLoginPage) {
+      navigate("/admin/login", { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  // Close user menu on outside click
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (!userMenuRef.current) return;
+      if (!userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    }
+    if (userMenuOpen) {
+      document.addEventListener("mousedown", handleOutsideClick);
+    }
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [userMenuOpen]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -122,13 +144,39 @@ export default function Layout() {
               />
             </div>
             <div className="flex items-center gap-x-4 lg:gap-x-6">
-              <button className="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
+              <button 
+                onClick={() => navigate('/notifications')}
+                className="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500 transition-colors duration-200"
+                title="View Notifications"
+              >
                 <Bell className="h-6 w-6" />
               </button>
               <div className="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-200" />
-              <button className="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
-                <User className="h-6 w-6" />
-              </button>
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  className="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500"
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                >
+                  <User className="h-6 w-6" />
+                </button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-36 bg-white border border-gray-200 rounded-md shadow-lg">
+                    <button
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        localStorage.removeItem('admin_token');
+                        localStorage.removeItem('admin_profile');
+                        navigate('/admin/login');
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

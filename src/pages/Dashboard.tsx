@@ -1,36 +1,37 @@
 import { 
   TrendingUp, 
   Users, 
-  Package, 
   DollarSign, 
   Activity,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  Bell,
+  Settings
 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 
 const stats = [
   { name: 'Total Users', value: '2,847', change: '+12%', changeType: 'positive', icon: Users },
-  { name: 'Total Products', value: '1,234', change: '+8%', changeType: 'positive', icon: Package },
-  { name: 'Revenue', value: '$45,231', change: '+23%', changeType: 'positive', icon: DollarSign },
-  { name: 'Active Sessions', value: '573', change: '-3%', changeType: 'negative', icon: Activity },
+  { name: 'Notifications', value: '156', change: '+8%', changeType: 'positive', icon: Bell },
+  { name: 'System Health', value: '98.5%', change: '+2%', changeType: 'positive', icon: Activity },
+  { name: 'Active Sessions', value: '573', change: '-3%', changeType: 'negative', icon: Settings },
 ]
 
 const chartData = [
-  { name: 'Jan', users: 400, revenue: 2400 },
-  { name: 'Feb', users: 300, revenue: 1398 },
-  { name: 'Mar', users: 200, revenue: 9800 },
-  { name: 'Apr', users: 278, revenue: 3908 },
-  { name: 'May', users: 189, revenue: 4800 },
-  { name: 'Jun', users: 239, revenue: 3800 },
-  { name: 'Jul', users: 349, revenue: 4300 },
+  { name: 'Jan', users: 400, sessions: 2400 },
+  { name: 'Feb', users: 300, sessions: 1398 },
+  { name: 'Mar', users: 200, sessions: 9800 },
+  { name: 'Apr', users: 278, sessions: 3908 },
+  { name: 'May', users: 189, sessions: 4800 },
+  { name: 'Jun', users: 239, sessions: 3800 },
+  { name: 'Jul', users: 349, sessions: 4300 },
 ]
 
 const recentActivities = [
-  { id: 1, user: 'John Doe', action: 'created a new product', time: '2 minutes ago', type: 'product' },
+  { id: 1, user: 'John Doe', action: 'logged into the system', time: '2 minutes ago', type: 'login' },
   { id: 2, user: 'Jane Smith', action: 'updated user profile', time: '5 minutes ago', type: 'user' },
-  { id: 3, user: 'Mike Johnson', action: 'completed order #1234', time: '10 minutes ago', type: 'order' },
-  { id: 4, user: 'Sarah Wilson', action: 'added new category', time: '15 minutes ago', type: 'category' },
+  { id: 3, user: 'Mike Johnson', action: 'sent notification', time: '10 minutes ago', type: 'notification' },
+  { id: 4, user: 'Sarah Wilson', action: 'updated system settings', time: '15 minutes ago', type: 'settings' },
 ]
 
 export default function Dashboard() {
@@ -88,16 +89,16 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Revenue Chart */}
+        {/* Sessions Chart */}
         <div className="card p-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Revenue Overview</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">Active Sessions Overview</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="revenue" fill="#3b82f6" />
+              <Bar dataKey="sessions" fill="#3b82f6" />
             </BarChart>
           </ResponsiveContainer>
         </div>

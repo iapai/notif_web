@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-const API_BASE = "http://localhost:3002/api";
+const API_BASE = "http://localhost:3001/api";
 
 interface Notification {
   id: number;
@@ -59,7 +59,7 @@ interface NotificationStats {
 }
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  3 [notifications, setNotifications] = useState<Notification[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [stats, setStats] = useState<NotificationStats | null>(null);
   const [currentUser, setCurrentUser] = useState("user1@company.com");
@@ -125,7 +125,7 @@ export default function Notifications() {
     } catch (err: any) {
       const errorMessage =
         err.response?.data?.message ||
-        "Failed to load notifications. Make sure the server is running on port 3001.";
+        "Failed to load notifications. Make sure the API server is running.";
       setError(errorMessage);
       console.error("Error loading notifications:", err);
     } finally {
@@ -805,92 +805,7 @@ export default function Notifications() {
         </div>
       </div>
 
-      {/* Enhanced API Testing Info */}
-      <div className="card p-6 bg-gradient-to-r from-blue-50 to-indigo-50">
-        <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-          <Info className="h-5 w-5" />
-          API Testing Information
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h4 className="font-medium text-gray-900 mb-2">
-              Server Information
-            </h4>
-            <div className="text-sm text-gray-600 space-y-1">
-              <p>
-                <strong>Base URL:</strong> http://localhost:3001
-              </p>
-              <p>
-                <strong>Health Check:</strong> GET /health
-              </p>
-              <p>
-                <strong>Statistics:</strong> GET /api/stats
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-medium text-gray-900 mb-2">Quick Setup</h4>
-            <div className="text-sm text-gray-600 space-y-1">
-              <p>
-                1. <code className="bg-gray-200 px-1 rounded">cd backend</code>
-              </p>
-              <p>
-                2. <code className="bg-gray-200 px-1 rounded">npm install</code>
-              </p>
-              <p>
-                3. <code className="bg-gray-200 px-1 rounded">npm start</code>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <h4 className="font-medium text-gray-900 mb-3">
-            Available Endpoints
-          </h4>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div>
-              <h5 className="text-sm font-medium text-gray-700 mb-2">
-                User Management
-              </h5>
-              <ul className="text-xs text-gray-600 space-y-1 bg-white p-3 rounded border">
-                <li>• GET /api/users - List active users</li>
-                <li>• GET /api/users/:email - Get user details</li>
-                <li>• POST /api/users - Create new user</li>
-              </ul>
-            </div>
-
-            <div>
-              <h5 className="text-sm font-medium text-gray-700 mb-2">
-                Notifications
-              </h5>
-              <ul className="text-xs text-gray-600 space-y-1 bg-white p-3 rounded border">
-                <li>
-                  • GET /api/notifications/:email - Get user notifications
-                </li>
-                <li>• POST /api/notifications - Send notification</li>
-                <li>
-                  • POST /api/notifications/bulk - Send bulk notifications
-                </li>
-                <li>• PUT /api/notifications/:id/read - Mark as read</li>
-                <li>
-                  • PUT /api/notifications/user/:email/read-all - Mark all read
-                </li>
-                <li>• DELETE /api/notifications/:id - Delete notification</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 p-4 bg-yellow-50 rounded-lg">
-          <p className="text-sm text-yellow-800">
-            <strong>💡 Tip:</strong> Check the README.md file for comprehensive
-            Postman testing instructions with example requests and expected
-            responses.
-          </p>
-        </div>
-      </div>
+      {/* Removed API testing information for production safety */}
     </div>
   );
 }
